@@ -74,7 +74,16 @@
 		sections.find((section) => section.slug === activeSlug) || sections[0]
 	);
 
-	let localConfig: SettingsConfigType = $state({ ...settingsStore.config });
+	function getDraftConfig(): SettingsConfigType {
+		const config = { ...settingsStore.config };
+
+		// The MCP manager saves server changes directly.
+		delete config[SETTINGS_KEYS.MCP_SERVERS];
+
+		return config;
+	}
+
+	let localConfig: SettingsConfigType = $state(getDraftConfig());
 
 	// a setting for another kind of device is left out
 	let sectionFields = $derived(
@@ -83,7 +92,7 @@
 
 	// inputs hand back strings for numeric fields, so compare stringified values
 	let hasChanges = $derived.by(() => {
-		const saved = settingsStore.config;
+		const saved = getDraftConfig();
 		const keys = new Set([...Object.keys(saved), ...Object.keys(localConfig)]);
 
 		for (const key of keys) {
@@ -131,7 +140,7 @@
 	}
 
 	function handleReset() {
-		localConfig = { ...settingsStore.config };
+		reset();
 		setMode(localConfig.theme as ColorMode);
 		mobileHeader?.updateCarousel();
 	}
@@ -183,7 +192,7 @@
 	}
 
 	export function reset() {
-		localConfig = { ...settingsStore.config };
+		localConfig = getDraftConfig();
 	}
 </script>
 
